@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mein Kochbuch öffnen</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { text-align: center; padding-top: 64px; }
+    .btn { display: inline-block; margin-top: 24px; padding: 14px 28px; border-radius: 10px; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; }
+    .mark { margin: 0 auto; width: 64px; height: 64px; border-radius: 18px; font-size: 34px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="mark">📖</div>
+  <h1 id="title">Mein Kochbuch wird geöffnet …</h1>
+  <p id="text" class="muted">Falls sich die App nicht von selbst öffnet, tippe auf den Knopf. Öffne diesen Link auf dem Handy, auf dem „Mein Kochbuch“ installiert ist.</p>
+  <a id="open" class="btn" href="cookbook://login-callback">In der App öffnen</a>
+  <p class="muted" style="margin-top:32px">Opening My Cookbook … If nothing happens, tap the button on the phone where the app is installed.</p>
+</main>
+<script>
+  // Supabase sends the user here (an https link works in every mail app); we hand everything on to the app.
+  var target = "cookbook://login-callback" + window.location.search + window.location.hash;
+  document.getElementById("open").href = target;
+  var params = new URLSearchParams(window.location.hash.replace(/^#/, "") + "&" + window.location.search.replace(/^\?/, ""));
+  if (params.get("error")) {
+    document.getElementById("title").textContent = "Dieser Link ist abgelaufen oder wurde schon benutzt";
+    document.getElementById("text").textContent = "Fordere in der App einfach einen neuen Link an. / This link has expired or was already used – request a new one in the app.";
+    document.getElementById("open").style.display = "none";
+  } else {
+    window.location.replace(target);
+  }
+</script>
+</body>
+</html>
