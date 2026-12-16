@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rezept aus Mein Kochbuch</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .cover { width: 100%; max-height: 320px; object-fit: cover; border-radius: 14px; margin: 16px 0 8px; display: none; }
+    .btns { display: flex; flex-direction: column; gap: 10px; margin: 20px 0 8px; }
+    .btn { display: block; text-align: center; padding: 14px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+    .primary { background: var(--accent); color: var(--bg); }
+    .secondary { border: 1px solid var(--accent); color: var(--accent); }
+    ul.ing { list-style: none; padding: 0; margin: 0; }
+    ul.ing li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+    ul.ing .amt { min-width: 80px; font-weight: 600; color: var(--accent); }
+    ol.steps li { margin: 0 0 10px; }
+    #content { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="mark">📖</div><strong>Mein Kochbuch</strong></header>
+  <p id="status" class="muted">Rezept wird geladen …</p>
+  <div id="content">
+    <img id="cover" class="cover" alt="">
+    <h1 id="title"></h1>
+    <p id="meta" class="muted"></p>
+    <div class="btns">
+      <a id="open" class="btn primary" href="#">In Mein Kochbuch übernehmen</a>
+      <a id="store" class="btn secondary" href="https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook">App bei Google Play holen</a>
+    </div>
+    <p class="muted">Mit der App speicherst du das Rezept mit einem Tipp in deinem eigenen Kochbuch – auch offline.</p>
+    <h2>Zutaten</h2>
+    <ul id="ingredients" class="ing"></ul>
+    <h2>Zubereitung</h2>
+    <ol id="steps" class="steps"></ol>
+    <p id="source" class="muted"></p>
+  </div>
+  <p class="muted lang">Geteilt mit <a href="./">Mein Kochbuch</a> · <a href="privacy.html">Datenschutz</a></p>
+</main>
+<script>
+  // A recipe someone shared from the app. The app opens via cookbook://share?id=…; on Android the
+  // intent link falls back to the Play Store when the app is not installed.
+  var SUPABASE_URL = "https://cqajgxttzovsfsszszvz.supabase.co";
+  var ANON_KEY = "sb_publishable_p6mZbXb8pPkvaiMK0nGBnw_o-aKm8_o";
+  var PLAY = "https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook";
+  var id = new URLSearchParams(location.search).get("id") || "";
+  var isAndroid = /android/i.test(navigator.userAgent);
+  var open = document.getElementById("open");
+  if (isAndroid) {
+    open.href = "intent://share?id=" + encodeURIComponent(id) +
+      "#Intent;scheme=cookbook;package=de.khaehnlein.cookbook;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
+  } else {
+    open.style.display = "none";  // the app is Android only for now
+  }
+  function text(elId, value) { document.getElementById(elId).textContent = value || ""; }
+  fetch(SUPABASE_URL + "/functions/v1/share-recipe", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": ANON_KEY, "Authorization": "Bearer " + ANON_KEY },
+    body: JSON.stringify({ action: "get", id: id })
+  }).then(function (r) { return r.json(); }).then(function (data) {
+    var r = data.recipe;
+    if (!r) { text("status", "Dieses Rezept wurde nicht gefunden. Vielleicht ist der Link unvollständig."); return; }
+    document.title = r.title + " – Mein Kochbuch";
+    text("title", r.title);
+    var meta = [];
+    if (r.servings) meta.push(r.servings + " Portionen");
+    if (r.prepTimeMinutes) meta.push("Vorbereitung " + r.prepTimeMinutes + " Min.");
+    if (r.cookTimeMinutes) meta.push("Koch-/Wartezeit " + r.cookTimeMinutes + " Min.");
+    if (r.origin) meta.push("Rezept von " + r.origin);
+    text("meta", meta.join(" · "));
+    if (r.imageUrl) { var img = document.getElementById("cover"); img.src = r.imageUrl; img.style.display = "block"; }
+    var ul = document.getElementById("ingredients");
+    (r.ingredients || []).forEach(function (i) {
+      var li = document.createElement("li");
+      var a = document.createElement("span"); a.className = "amt";
+      a.textContent = [i.quantity, i.unit].filter(Boolean).join(" ");
+      var n = document.createElement("span"); n.textContent = i.name;
+      li.appendChild(a); li.appendChild(n); ul.appendChild(li);
+    });
+    var ol = document.getElementById("steps");
+    (r.steps || []).forEach(function (s) { var li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+    if (r.sourceUrl) text("source", "Quelle: " + r.sourceUrl);
+    document.getElementById("status").style.display = "none";
+    document.getElementById("content").style.display = "block";
+  }).catch(function () { text("status", "Das Rezept konnte gerade nicht geladen werden. Bitte später noch einmal versuchen."); });
+</script>
+</body>
+</html>
