@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mein Kochbuch – alle deine Rezepte in einer App</title>
-  <meta name="description" content="Rezepte per Link, Foto oder Screenshot speichern – die App liest sogar Handschrift. Portionen umrechnen, Zutaten abhaken, Schritte vorlesen lassen. Kostenlos für Android.">
+  <meta name="description" content="Rezepte per Link, Foto oder Screenshot speichern – die App liest sogar Handschrift. Mit Familienkochbuch: Rezepte gemeinsam mit der Familie sammeln. Kostenlos für Android.">
   <meta property="og:title" content="Mein Kochbuch">
   <meta property="og:description" content="Alle deine Rezepte in einer App – per Link, Foto oder Screenshot. Sogar Omas Handschrift.">
   <meta property="og:url" content="https://mein-kochbuch.app/">
@@ -155,6 +155,32 @@
     .yours p { margin: 0 0 12px; color: #E6EEE8; }
     .yours a { color: #fff; }
 
+    /* Familienkochbuch */
+    .family-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+    .family-steps { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: step; }
+    .family-steps li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; gap: 4px 12px; padding: 14px 0; border-top: 1px solid #E3E8E4; }
+    .family-steps li::before {
+      content: counter(step); grid-row: span 2;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--sage-wash); color: var(--sage-deep);
+      font-weight: 700; display: grid; place-items: center;
+    }
+    .family-steps strong { font-size: 19px; }
+    .family-steps span { color: var(--ink-soft); }
+    .family-note { color: var(--ink-soft); font-size: 15px; margin: 0; }
+    .book {
+      background: var(--paper);
+      border-radius: 18px;
+      padding: 22px 24px 10px;
+      box-shadow: 0 22px 50px -20px rgba(31, 36, 33, .45), 0 0 0 1px rgba(31, 36, 33, .06);
+    }
+    .book h3 { margin: 0; font-size: 22px; }
+    .book .who { margin: 4px 0 14px; color: var(--ink-soft); font-size: 15px; }
+    .book ul { list-style: none; margin: 0; padding: 0; }
+    .book li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid #EEF0ED; }
+    .book li span:first-child { font-weight: 700; }
+    .book .by { font-family: "Caveat", cursive; font-size: 22px; line-height: 1; color: #B4534A; white-space: nowrap; }
+
     footer { margin-top: 72px; padding: 32px 0 48px; border-top: 1px solid #E3E8E4; font-size: 15px; color: var(--ink-soft); }
     footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 12px; }
     footer p { margin: 4px 0; }
@@ -164,6 +190,7 @@
       .cards { min-height: 540px; max-width: 460px; width: 100%; margin: 0 auto; }
       .ways { grid-template-columns: 1fr; gap: 28px; }
       .kitchen { grid-template-columns: 1fr; }
+      .family-grid { grid-template-columns: 1fr; gap: 32px; }
       .yours { grid-template-columns: 1fr; padding: 32px 24px; gap: 8px; }
     }
     @media (max-width: 420px) {
@@ -237,6 +264,31 @@
     </div>
   </section>
 
+  <section aria-labelledby="family">
+    <h2 id="family">Das Familienkochbuch</h2>
+    <p class="intro">Die besten Rezepte stehen selten in einem einzigen Kochbuch. Sie sind bei Oma, bei den Eltern, beim Bruder. Im Familienkochbuch kommen sie zusammen – und bleiben.</p>
+    <div class="family-grid">
+      <div>
+        <ol class="family-steps">
+          <li><strong>Anlegen</strong><span>Ein gemeinsames Kochbuch für eure Familie, zum Beispiel „Familie Hähnlein“.</span></li>
+          <li><strong>Einladen</strong><span>Einen Link per WhatsApp oder E-Mail schicken. Beitreten geht mit einem kostenlosen Konto.</span></li>
+          <li><strong>Gemeinsam sammeln</strong><span>Alle legen Rezepte hinein, ergänzen Fotos und Mengen. Bei jedem Rezept steht, wer es beigesteuert hat.</span></li>
+        </ol>
+        <p class="family-note">Eigene Rezepte, Favoriten und Notizen bleiben privat. Mitglieder sehen deinen Namen, aber nicht deine E-Mail-Adresse. Anlegen gehört später zu Pro, Mitmachen bleibt kostenlos.</p>
+      </div>
+      <div class="book" aria-label="Beispiel: ein Familienkochbuch mit Rezepten von verschiedenen Familienmitgliedern">
+        <h3>👪 Familie Hähnlein</h3>
+        <p class="who">5 Mitglieder · 38 Rezepte</p>
+        <ul>
+          <li><span>Omas Apfelkuchen</span><span class="by">von Oma</span></li>
+          <li><span>Rinderrouladen</span><span class="by">von Papa</span></li>
+          <li><span>Kartoffelsalat wie früher</span><span class="by">von Tante Gabi</span></li>
+          <li><span>Pfannkuchen-Türmchen</span><span class="by">von Lena</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="cooking">
     <h2 id="cooking">Gemacht für die Küche</h2>
     <p class="intro">Die Rezeptansicht ist für den Moment gebaut, in dem du mit Mehl an den Händen vor dem Herd stehst.</p>
@@ -257,7 +309,7 @@
       <h2>Deine Rezepte gehören dir</h2>
     </div>
     <div>
-      <p>Alles liegt auf deinem Handy und funktioniert auch offline. Ein Konto ist freiwillig – es sichert deine Rezepte und schaltet den KI-Foto-Import frei.</p>
+      <p>Alles liegt auf deinem Handy und funktioniert auch offline. Ein Konto ist freiwillig – es sichert deine Rezepte und schaltet den KI-Foto-Import und das Familienkochbuch frei.</p>
       <p>Keine Werbung, kein Verkauf von Daten. Was mit deinen Daten passiert, steht in der <a href="privacy.html">Datenschutzerklärung</a>.</p>
     </div>
   </div>
@@ -271,7 +323,7 @@
       <a href="mailto:personal.cookbook.kh@gmail.com">Kontakt</a>
     </nav>
     <p>„Mein Kochbuch“ ist ein privates Projekt von Katja Hähnlein und während der Beta kostenlos.</p>
-    <p lang="en">My Cookbook keeps all your recipes in one app – saved from links, photos or screenshots, handwriting included. Free for Android during the beta.</p>
+    <p lang="en">My Cookbook keeps all your recipes in one app – saved from links, photos or screenshots, handwriting included – and lets your family collect recipes together in a shared family cookbook. Free for Android during the beta.</p>
   </div>
 </footer>
 

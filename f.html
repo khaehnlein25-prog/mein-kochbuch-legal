@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Einladung zum Familienkochbuch – Mein Kochbuch</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .btns { display: flex; flex-direction: column; gap: 10px; margin: 20px 0 8px; }
+    .btn { display: block; text-align: center; padding: 14px 20px; border-radius: 10px; text-decoration: none; font-weight: 600; }
+    .primary { background: var(--accent); color: var(--bg); }
+    .secondary { border: 1px solid var(--accent); color: var(--accent); }
+    .family { font-size: 28px; margin: 8px 0 4px; }
+    .code { font-size: 26px; font-weight: 700; letter-spacing: .08em; padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 10px; display: inline-block; margin: 6px 0; user-select: all; }
+    ol.how li { margin: 0 0 8px; }
+    #content { display: none; }
+  </style>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="48baeefa-9318-4657-85e0-0969d0fef221"></script>
+</head>
+<body>
+<main>
+  <header><div class="mark">📖</div><strong>Mein Kochbuch</strong></header>
+  <p id="status" class="muted">Einladung wird geladen …</p>
+  <div id="content">
+    <p class="muted" id="invitedBy">Du bist eingeladen</p>
+    <h1 class="family">👪 <span id="familyName"></span></h1>
+    <p id="members" class="muted"></p>
+    <p>Im Familienkochbuch sammelt ihr eure Rezepte gemeinsam: Omas Klassiker, die Lieblingsgerichte der Kinder, das Weihnachtsmenü. Alle sehen sie, können sie kochen und ergänzen – auch offline.</p>
+    <div class="btns">
+      <a id="open" class="btn primary" href="#" data-umami-event="Familie beitreten">In der App beitreten</a>
+      <a id="store" class="btn secondary" href="https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook&amp;referrer=utm_source%3Dfamily_invite" data-umami-event="Google Play (Einladung)">App bei Google Play holen</a>
+    </div>
+    <h2>Noch keine App?</h2>
+    <ol class="how">
+      <li>„Mein Kochbuch“ bei Google Play installieren (kostenlos).</li>
+      <li>Diesen Link noch einmal öffnen – oder in der App unter <strong>Einstellungen → Familienkochbuch → Einladungscode eingeben</strong> diesen Code eintragen:</li>
+    </ol>
+    <p><span id="code" class="code"></span></p>
+    <p class="muted">Zum Beitreten brauchst du ein kostenloses Konto. Die anderen Mitglieder sehen deinen Namen und die Rezepte im Familienkochbuch, aber nicht deine E-Mail-Adresse und nicht deine eigenen Rezepte. Die Einladung ist 14 Tage gültig.</p>
+  </div>
+  <p class="muted lang"><a href="./">Mein Kochbuch</a> · <a href="privacy.html">Datenschutz</a></p>
+</main>
+<script>
+  // Invitation to a family cookbook. The app opens via cookbook://family?invite=…; on Android the
+  // intent link falls back to the Play Store when the app is not installed.
+  var SUPABASE_URL = "https://cqajgxttzovsfsszszvz.supabase.co";
+  var ANON_KEY = "sb_publishable_p6mZbXb8pPkvaiMK0nGBnw_o-aKm8_o";
+  var PLAY = "https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook&referrer=utm_source%3Dfamily_invite";
+  var code = (new URLSearchParams(location.search).get("c") || "").replace(/[^A-Za-z0-9]/g, "");
+  var isAndroid = /android/i.test(navigator.userAgent);
+  var open = document.getElementById("open");
+  if (isAndroid) {
+    open.href = "intent://family?invite=" + encodeURIComponent(code) +
+      "#Intent;scheme=cookbook;package=de.khaehnlein.cookbook;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
+  } else {
+    open.style.display = "none";  // the app is Android only for now
+  }
+  function text(elId, value) { document.getElementById(elId).textContent = value || ""; }
+  text("code", code);
+  fetch(SUPABASE_URL + "/functions/v1/family", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": ANON_KEY, "Authorization": "Bearer " + ANON_KEY },
+    body: JSON.stringify({ action: "preview", code: code })
+  }).then(function (r) { return r.json(); }).then(function (data) {
+    if (!data.familyName) { text("status", "Diese Einladung ist abgelaufen oder ungültig. Bitte um einen neuen Link."); return; }
+    document.title = "Einladung: " + data.familyName + " – Mein Kochbuch";
+    text("familyName", data.familyName);
+    if (data.invitedBy) text("invitedBy", data.invitedBy + " lädt dich ein");
+    text("members", data.memberCount === 1 ? "1 Mitglied" : data.memberCount + " Mitglieder");
+    document.getElementById("status").style.display = "none";
+    document.getElementById("content").style.display = "block";
+  }).catch(function () { text("status", "Die Einladung konnte gerade nicht geladen werden. Bitte später noch einmal versuchen."); });
+</script>
+</body>
+</html>
