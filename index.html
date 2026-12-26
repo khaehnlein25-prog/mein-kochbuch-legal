@@ -191,26 +191,30 @@
     footer p { margin: 4px 0; }
 
     /* Store buttons and iPhone waiting list */
-    .stores { display: flex; flex-wrap: wrap; gap: 12px; }
-    .ios {
-      background: transparent; color: var(--ink);
-      border: 2px solid var(--ink); border-radius: 14px;
-      font: inherit; font-weight: 700; padding: 14px 26px; cursor: pointer; text-align: left;
+    .stores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; }
+    .stores .play, .ios {
+      display: flex; flex-direction: column; justify-content: center; gap: 2px; width: 100%;
+      margin: 0; padding: 13px 20px; border: 0; border-radius: 14px; text-align: left;
+      font: inherit; font-size: 18px; font-weight: 700; line-height: 1.25; color: #fff; cursor: pointer;
     }
-    .ios:hover { background: #fff; }
-    .ios small { font-size: 15px; font-weight: 400; color: var(--ink-soft); margin-left: 6px; }
-    .waitlist { margin-top: 16px; max-width: 30em; background: #fff; border-radius: 18px; padding: 20px 22px; box-shadow: 0 0 0 1px rgba(31, 36, 33, .08); }
+    .stores small { font-size: 14px; font-weight: 400; }
+    .ios { background: var(--sage); }
+    .ios:hover { background: var(--sage-deep); }
+    .waitlist { margin-top: 14px; max-width: 520px; background: #fff; border-radius: 18px; padding: 20px 22px; box-shadow: 0 0 0 1px rgba(31, 36, 33, .08); }
     .waitlist[hidden], .waitlist [hidden] { display: none; }
-    .waitlist label { display: block; font-weight: 700; margin-bottom: 8px; }
+    .waitlist h2 { font-size: 21px; margin: 0 0 4px; }
+    .waitlist label { display: block; margin-bottom: 12px; color: var(--ink-soft); font-size: 16px; }
     .waitlist .row { display: flex; flex-wrap: wrap; gap: 10px; }
-    .waitlist input { flex: 1 1 200px; min-width: 0; font: inherit; padding: 12px 14px; border: 2px solid #8A968E; border-radius: 12px; background: #fff; color: var(--ink); }
-    .waitlist .send { font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 12px; background: var(--sage); color: #fff; cursor: pointer; }
+    .waitlist input[type=email] { flex: 1 1 200px; min-width: 0; font: inherit; padding: 12px 14px; border: 2px solid #8A968E; border-radius: 12px; background: #fff; color: var(--ink); }
+    .waitlist .send { flex: 0 1 auto; font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 12px; background: var(--sage); color: #fff; cursor: pointer; }
     .waitlist .send:hover { background: var(--sage-deep); }
     .waitlist .send:disabled { opacity: .6; }
+    .waitlist .trap { position: absolute; left: -9999px; }
     .waitlist p { margin: 10px 0 0; font-size: 15px; color: var(--ink-soft); }
-    .waitlist .msg { font-weight: 700; color: var(--sage-deep); }
+    .waitlist .msg { font-size: 17px; color: var(--sage-deep); overflow-wrap: anywhere; }
     .waitlist .msg.err { color: #A5362C; }
-    .ios:focus-visible, .waitlist input:focus-visible, .waitlist .send:focus-visible { outline: 3px solid var(--sage); outline-offset: 3px; }
+    .ios:focus-visible, .waitlist input:focus-visible, .waitlist .send:focus-visible { outline: 3px solid var(--sage-deep); outline-offset: 3px; }
+    @media (max-width: 480px) { .stores { grid-template-columns: 1fr; } .waitlist .send { width: 100%; } }
 
     @media (max-width: 860px) {
       .hero-grid { grid-template-columns: 1fr; gap: 32px; padding-bottom: 56px; }
@@ -226,7 +230,7 @@
     }
   </style>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="48baeefa-9318-4657-85e0-0969d0fef221"></script>
-  <script defer src="waitlist.js"></script>
+  <script defer src="waitlist.js?v=2"></script>
 </head>
 <body>
 
@@ -241,17 +245,19 @@
       <h1>Omas Zettel, der Link vom Foodblog und das Foto aus der Zeitschrift – endlich in einem Kochbuch.</h1>
       <p class="lead">Speichere Rezepte per Link, Foto oder Screenshot. Die App liest auch Handschrift und macht daraus ein sauberes Rezept mit Zutaten und Schritten.</p>
       <div class="stores">
-        <a class="play" href="https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dlandingpage" data-umami-event="Google Play">Bei Google Play laden</a>
-        <button class="ios" id="iosBtn" type="button" aria-expanded="false" aria-controls="waitlist" data-umami-event="iPhone-Button" data-umami-event-seite="start">Für iPhone<small>bald verfügbar</small></button>
+        <a class="play" href="https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dlandingpage" data-umami-event="Google Play"><small>Für Android</small>Bei Google Play laden</a>
+        <button class="ios" id="iosBtn" type="button" aria-expanded="false" aria-controls="waitlist" data-umami-event="iPhone-Button" data-umami-event-seite="start"><small>Für iPhone: bald verfügbar</small>Auf die Warteliste</button>
       </div>
-      <form class="waitlist" id="waitlist" method="post" novalidate hidden data-source="start" data-lang="de" data-ok="Danke! Du stehst auf der Liste." data-bad="Bitte prüfe die E-Mail-Adresse." data-err="Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.">
+      <form class="waitlist" id="waitlist" method="post" novalidate hidden data-source="start" data-lang="de" data-ok="Fast geschafft! Öffne jetzt die E-Mail an %s und tippe auf „Bestätigen“. Nichts da? Schau auch im Spam-Ordner nach." data-bad="Bitte prüfe die E-Mail-Adresse." data-err="Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.">
         <div class="fields">
-          <label for="wlEmail">Wir sagen dir Bescheid, sobald die iPhone-App da ist.</label>
+          <h2>Warteliste für die iPhone-App</h2>
+          <label for="wlEmail">Trag deine E-Mail-Adresse ein. Wir schreiben dir, sobald die App da ist.</label>
           <div class="row">
-            <input id="wlEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="deine@email.de" aria-label="E-Mail-Adresse">
-            <button class="send" type="submit">Eintragen</button>
+            <input id="wlEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="deine@email.de">
+            <button class="send" type="submit">Auf die Warteliste</button>
           </div>
-          <p>Du bekommst eine E-Mail zum Start, sonst nichts. Austragen geht jederzeit per E-Mail an uns. Mehr in der <a href="privacy.html#warteliste">Datenschutzerklärung</a>.</p>
+          <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p>Zuerst bekommst du eine E-Mail zum Bestätigen, zum Start noch eine, sonst nichts. Austragen geht jederzeit. Mehr in der <a href="privacy.html#warteliste">Datenschutzerklärung</a>.</p>
         </div>
         <p class="msg" role="status" hidden></p>
       </form>
@@ -366,11 +372,12 @@
       <a href="rezepte-aus-links">Rezepte aus Links speichern</a>
     </nav>
     <nav aria-label="Rechtliches">
+      <a href="impressum.html">Impressum</a>
       <a href="privacy.html">Datenschutz / Privacy</a>
       <a href="delete-account.html">Konto löschen / Delete account</a>
       <a href="mailto:personal.cookbook.kh@gmail.com">Kontakt</a>
     </nav>
-    <p>„Mein Kochbuch“ ist ein privates Projekt von Katja Hähnlein und während der Beta kostenlos.</p>
+    <p>„Mein Kochbuch“ ist ein Projekt von Katja Hähnlein und während der Beta kostenlos.</p>
     <p lang="en">My Cookbook keeps all your recipes in one app – saved from links, photos or screenshots, handwriting included – and lets your family collect recipes together in a shared family cookbook. Free for Android during the beta.</p>
   </div>
 </footer>

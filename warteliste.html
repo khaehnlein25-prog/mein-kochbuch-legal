@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warteliste bestätigen – Mein Kochbuch</title>
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .go { font: inherit; font-weight: 700; padding: 14px 24px; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); cursor: pointer; }
+    .go:disabled { opacity: .6; }
+  </style>
+</head>
+<body>
+<main>
+  <header><div class="mark">📖</div><strong id="brand">Mein Kochbuch</strong></header>
+  <h1 id="title">Warteliste für die iPhone-App</h1>
+  <p id="text" role="status">Einen Moment …</p>
+  <p><button id="go" class="go" type="button" hidden></button></p>
+  <p class="muted lang"><a href="./">Mein Kochbuch</a> · <a href="impressum.html">Impressum</a> · <a href="privacy.html">Datenschutz</a></p>
+</main>
+<script>
+  // The token is in the part after #, so it never reaches the web server. No statistics on this page.
+  var API = "https://cqajgxttzovsfsszszvz.supabase.co/functions/v1/waitlist";
+  var KEY = "sb_publishable_p6mZbXb8pPkvaiMK0nGBnw_o-aKm8_o";
+  var p = new URLSearchParams(location.hash.slice(1));
+  var token = p.get("t") || "", leave = p.get("a") === "leave", en = p.get("l") === "en";
+  var T = en ? {
+    title: "Waiting list for the iPhone app",
+    ask: leave ? "Do you want to be removed from the list?" : "Almost done: just confirm your e-mail address.",
+    go: leave ? "Remove me" : "Confirm e-mail address",
+    ok: leave ? "Done, your address has been deleted." : "You're on the list! We'll e-mail you when the iPhone app is here.",
+    bad: leave ? "This address is no longer on the list." : "This link has expired or is invalid. Please sign up again on the website.",
+    err: "That didn't work just now. Please try again later."
+  } : {
+    title: "Warteliste für die iPhone-App",
+    ask: leave ? "Möchtest du dich von der Liste austragen?" : "Fast geschafft: Bestätige nur noch deine E-Mail-Adresse.",
+    go: leave ? "Austragen" : "E-Mail-Adresse bestätigen",
+    ok: leave ? "Erledigt, deine Adresse ist gelöscht." : "Du stehst auf der Liste! Wir schreiben dir, sobald die iPhone-App da ist.",
+    bad: leave ? "Diese Adresse steht nicht mehr auf der Liste." : "Der Link ist abgelaufen oder ungültig. Bitte trag dich auf der Website noch einmal ein.",
+    err: "Das hat gerade nicht geklappt. Bitte versuch es später noch einmal."
+  };
+  var text = document.getElementById("text"), go = document.getElementById("go");
+  if (en) { document.documentElement.lang = "en"; document.title = T.title; document.getElementById("brand").textContent = "My Cookbook"; }
+  document.getElementById("title").textContent = T.title;
+  if (!/^[0-9a-f]{64}$/.test(token)) { text.textContent = T.bad; }
+  else { text.textContent = T.ask; go.textContent = T.go; go.hidden = false; }
+  go.addEventListener("click", function () {
+    go.disabled = true;
+    fetch(API, {
+      method: "POST", headers: { "Content-Type": "application/json", "apikey": KEY },
+      body: JSON.stringify({ action: leave ? "leave" : "confirm", token: token })
+    }).then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (d) { text.textContent = d.ok ? T.ok : T.bad; go.hidden = true; })
+      .catch(function () { text.textContent = T.err; go.disabled = false; });
+  });
+</script>
+</body>
+</html>
