@@ -212,32 +212,6 @@
     footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 12px; }
     footer p { margin: 4px 0; }
 
-    /* Store buttons and iPhone waiting list */
-    .stores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 520px; }
-    .stores .play, .ios {
-      display: flex; flex-direction: column; justify-content: center; gap: 2px; width: 100%;
-      margin: 0; padding: 13px 20px; border: 0; border-radius: 14px; text-align: left;
-      font: inherit; font-size: 18px; font-weight: 700; line-height: 1.25; color: #fff; cursor: pointer;
-    }
-    .stores small { font-size: 14px; font-weight: 400; }
-    .ios { background: var(--sage); }
-    .ios:hover { background: var(--sage-deep); }
-    .waitlist { margin-top: 14px; max-width: 520px; background: #fff; border-radius: 18px; padding: 20px 22px; box-shadow: 0 0 0 1px rgba(31, 36, 33, .08); }
-    .waitlist[hidden], .waitlist [hidden] { display: none; }
-    .waitlist h2 { font-size: 21px; margin: 0 0 4px; }
-    .waitlist label { display: block; margin-bottom: 12px; color: var(--ink-soft); font-size: 16px; }
-    .waitlist .row { display: flex; flex-wrap: wrap; gap: 10px; }
-    .waitlist input[type=email] { flex: 1 1 200px; min-width: 0; font: inherit; padding: 12px 14px; border: 2px solid #8A968E; border-radius: 12px; background: #fff; color: var(--ink); }
-    .waitlist .send { flex: 0 1 auto; font: inherit; font-weight: 700; padding: 12px 20px; border: 0; border-radius: 12px; background: var(--sage); color: #fff; cursor: pointer; }
-    .waitlist .send:hover { background: var(--sage-deep); }
-    .waitlist .send:disabled { opacity: .6; }
-    .waitlist .trap { position: absolute; left: -9999px; }
-    .waitlist p { margin: 10px 0 0; font-size: 15px; color: var(--ink-soft); }
-    .waitlist .msg { font-size: 17px; color: var(--sage-deep); overflow-wrap: anywhere; }
-    .waitlist .msg.err { color: #A5362C; }
-    .ios:focus-visible, .waitlist input:focus-visible, .waitlist .send:focus-visible { outline: 3px solid var(--sage-deep); outline-offset: 3px; }
-    @media (max-width: 480px) { .stores { grid-template-columns: 1fr; } .waitlist .send { width: 100%; } }
-
     @media (max-width: 860px) {
       .hero-grid { grid-template-columns: 1fr; gap: 32px; padding-bottom: 56px; }
       .cards { min-height: 540px; max-width: 460px; width: 100%; margin: 0 auto; }
@@ -252,7 +226,6 @@
     }
   </style>
   <script defer src="https://cloud.umami.is/script.js" data-website-id="48baeefa-9318-4657-85e0-0969d0fef221"></script>
-  <script defer src="waitlist.js?v=2"></script>
 </head>
 <body>
 
@@ -264,23 +237,7 @@
     <div>
       <h1>Deine Notizen sind kein Kochbuch.</h1>
       <p class="lead">Teile einen Rezept-Link an „Mein Kochbuch“ und bekomme ein sauberes Rezept: Zutaten, Schritte, Foto – ohne Werbung und Lebensgeschichte, auch offline. Und die Suche findet sogar Zutaten.</p>
-      <div class="stores">
-        <a class="play" href="https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook&amp;referrer=utm_source%3Drezepte-aus-links%26utm_medium%3Dlandingpage" data-umami-event="Google Play (Rezepte aus Links)"><small>Für Android</small>Bei Google Play laden</a>
-        <button class="ios" id="iosBtn" type="button" aria-expanded="false" aria-controls="waitlist" data-umami-event="iPhone-Button" data-umami-event-seite="rezepte-aus-links"><small>Für iPhone: bald verfügbar</small>Auf die Warteliste</button>
-      </div>
-      <form class="waitlist" id="waitlist" method="post" novalidate hidden data-source="rezepte-aus-links" data-lang="de" data-ok="Fast geschafft! Öffne jetzt die E-Mail an %s und tippe auf „Bestätigen“. Nichts da? Schau auch im Spam-Ordner nach." data-bad="Bitte prüfe die E-Mail-Adresse." data-err="Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.">
-        <div class="fields">
-          <h2>Warteliste für die iPhone-App</h2>
-          <label for="wlEmail">Trag deine E-Mail-Adresse ein. Wir schreiben dir, sobald die App da ist.</label>
-          <div class="row">
-            <input id="wlEmail" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required placeholder="deine@email.de">
-            <button class="send" type="submit">Auf die Warteliste</button>
-          </div>
-          <input class="trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <p>Zuerst bekommst du eine E-Mail zum Bestätigen, zum Start noch eine, sonst nichts. Austragen geht jederzeit. Mehr in der <a href="privacy.html#warteliste">Datenschutzerklärung</a>.</p>
-        </div>
-        <p class="msg" role="status" hidden></p>
-      </form>
+      <a class="play" href="https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook&amp;referrer=utm_source%3Drezepte-aus-links%26utm_medium%3Dlandingpage" data-umami-event="Google Play (Rezepte aus Links)">Bei Google Play laden</a>
       <span class="note">Kostenlos für Android-Handys und -Tablets</span>
     </div>
 
@@ -342,7 +299,7 @@
           <li><strong>Einladen</strong><span>Einen Link per WhatsApp oder E-Mail schicken. Beitreten geht mit einem kostenlosen Konto.</span></li>
           <li><strong>Gemeinsam sammeln</strong><span>Alle legen Rezepte hinein, ergänzen Fotos und Mengen. Bei jedem Rezept steht, wer es beigesteuert hat.</span></li>
         </ol>
-        <p class="family-note">Eigene Rezepte, Favoriten und Notizen bleiben privat. Mitglieder sehen deinen Namen, aber nicht deine E-Mail-Adresse. Während der Beta kostenlos. Danach gehört das Anlegen neuer Familienkochbücher zu Pro – Mitmachen bleibt kostenlos, und Familienkochbücher aus der Beta bleiben beim Start von Pro bestehen.</p>
+        <p class="family-note">Eigene Rezepte, Favoriten und Notizen bleiben privat. Mitglieder sehen deinen Namen, aber nicht deine E-Mail-Adresse. Während der Beta kostenlos. Danach gehört das Anlegen neuer Familienkochbücher zu Pro – Mitmachen bleibt kostenlos, und was ihr jetzt anlegt, bleibt erhalten.</p>
       </div>
       <div class="book" aria-label="Beispiel: ein gemeinsames Kochbuch einer WG mit Rezepten aus Links">
         <h3>👪 WG Lindenstraße</h3>
@@ -391,12 +348,11 @@
       <a href="rezepte-aus-links">Rezepte aus Links speichern</a>
     </nav>
     <nav aria-label="Rechtliches">
-      <a href="impressum.html">Impressum</a>
       <a href="privacy.html">Datenschutz / Privacy</a>
       <a href="delete-account.html">Konto löschen / Delete account</a>
       <a href="mailto:personal.cookbook.kh@gmail.com">Kontakt</a>
     </nav>
-    <p>„Mein Kochbuch“ ist ein Projekt von Katja Hähnlein und während der Beta kostenlos.</p>
+    <p>„Mein Kochbuch“ ist ein privates Projekt von Katja Hähnlein und während der Beta kostenlos.</p>
     <p lang="en">My Cookbook keeps all your recipes in one app – saved from links, photos or screenshots, handwriting included – and lets your family collect recipes together in a shared family cookbook. Free for Android during the beta.</p>
   </div>
 </footer>
