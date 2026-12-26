@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mein Kochbuch – alle deine Rezepte in einer App</title>
+  <meta name="description" content="Rezepte per Link, Foto oder Screenshot speichern – die App liest sogar Handschrift. Mit Familienkochbuch: Rezepte gemeinsam mit der Familie sammeln. Kostenlos für Android.">
+  <meta property="og:title" content="Mein Kochbuch">
+  <meta property="og:description" content="Alle deine Rezepte in einer App – per Link, Foto oder Screenshot. Sogar Omas Handschrift.">
+  <meta property="og:url" content="https://mein-kochbuch.app/">
+  <meta property="og:type" content="website">
+  <link rel="alternate" hreflang="de" href="https://mein-kochbuch.app/">
+  <link rel="alternate" hreflang="en" href="https://mein-kochbuch.app/en/">
+  <link rel="icon" href="logo.png" type="image/png">
+  <style>
+    /* Fonts are served from this site (no Google Fonts request). Both are under the SIL Open Font License. */
+    @font-face { font-family: "Atkinson"; src: url("atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Atkinson"; src: url("atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+    @font-face { font-family: "Caveat"; src: url("caveat-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+    :root {
+      --sage: #4F6F5C;        /* app colour */
+      --sage-deep: #3A5546;
+      --sage-wash: #E8EFE9;
+      --ink: #1F2421;
+      --ink-soft: #4A524D;
+      --paper: #FFFEF9;
+      --rule: #B9CCE0;        /* blue lines of a recipe card */
+      --margin-red: #D98A7E;  /* red margin line */
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; background: #fff; }
+    body {
+      margin: 0;
+      background: #fff;
+      color: var(--ink);
+      font: 18px/1.6 "Atkinson", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    a { color: var(--sage-deep); }
+    a:focus-visible, .play:focus-visible { outline: 3px solid var(--sage); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top bar */
+    .top { display: flex; align-items: center; gap: 12px; padding-top: 20px; padding-bottom: 20px; }
+    .top img { width: 40px; height: 40px; border-radius: 11px; }
+    .top strong { font-size: 20px; }
+    .top .lang { margin-left: auto; font-size: 15px; color: var(--ink-soft); }
+    .top .lang a { color: var(--ink-soft); text-decoration: none; padding: 4px 6px; border-radius: 6px; }
+    .top .lang a[aria-current] { color: var(--ink); font-weight: 700; }
+
+    /* Hero */
+    .hero {
+      background: var(--sage-wash);
+      border-bottom: 1px solid #D5E0D7;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 48px;
+      align-items: center;
+      padding-top: 40px;
+      padding-bottom: 72px;
+    }
+    h1 {
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      margin: 0 0 20px;
+      max-width: 14em;
+    }
+    .lead { font-size: 20px; color: var(--ink-soft); max-width: 30em; margin: 0 0 32px; }
+    .play {
+      display: inline-block;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 18px;
+      padding: 16px 28px;
+      border-radius: 14px;
+    }
+    .play:hover { background: var(--sage-deep); }
+    .note { display: block; margin-top: 12px; font-size: 15px; color: var(--ink-soft); }
+
+    /* The memorable thing: a handwritten card that becomes a tidy recipe */
+    .cards { position: relative; min-height: 440px; }
+    .handwritten {
+      position: absolute; left: 0; top: 0;
+      width: 78%;
+      background:
+        linear-gradient(90deg, transparent 46px, var(--margin-red) 46px, var(--margin-red) 48px, transparent 48px),
+        repeating-linear-gradient(var(--paper) 0 33px, var(--rule) 33px 34px);
+      background-color: var(--paper);
+      border-radius: 4px;
+      padding: 18px 24px 26px 64px;
+      transform: rotate(-4deg);
+      box-shadow: 0 1px 0 #e7e2d4, 0 18px 40px -18px rgba(40, 52, 44, .45);
+      font-family: "Caveat", "Bradley Hand", "Segoe Print", cursive;
+      font-weight: 600;
+      color: #2B3A6B;
+      font-size: 27px;
+      line-height: 34px;
+    }
+    .handwritten p { margin: 0; }
+    .handwritten .t { font-size: 34px; }
+    .tidy {
+      position: absolute; right: 0; bottom: 0;
+      width: 72%;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 22px 50px -20px rgba(31, 36, 33, .5), 0 0 0 1px rgba(31, 36, 33, .06);
+      font-size: 16px;
+    }
+    .tidy h3 { margin: 0; font-size: 22px; line-height: 1.25; }
+    .tidy .from { margin: 2px 0 12px; color: #B4534A; font-size: 15px; }
+    .tidy .meta { display: flex; flex-wrap: wrap; gap: 4px 16px; white-space: nowrap; color: var(--ink-soft); font-size: 15px; margin-bottom: 12px; }
+    .tidy ul { list-style: none; margin: 0; padding: 0; }
+    .tidy li { display: flex; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid #EEF0ED; }
+    .tidy li::before {
+      content: ""; flex: none; width: 18px; height: 18px; border-radius: 5px; border: 2px solid var(--sage);
+    }
+    .tidy li.done { color: #8A928D; text-decoration: line-through; }
+    .tidy li.done::before { background: var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; }
+    .tidy b { font-weight: 700; min-width: 3.4em; display: inline-block; }
+    .ai {
+      position: absolute; right: 18px; top: -14px;
+      background: var(--sage); color: #fff;
+      font-size: 14px; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px;
+    }
+
+    /* Sections */
+    section { padding: 72px 0 8px; }
+    h2 { font-size: 32px; line-height: 1.2; margin: 0 0 12px; }
+    .intro { color: var(--ink-soft); max-width: 36em; margin: 0 0 36px; }
+
+    .ways { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+    .ways h3 { font-size: 21px; margin: 12px 0 6px; }
+    .ways p { margin: 0; color: var(--ink-soft); }
+    .glyph { font-size: 34px; line-height: 1; }
+
+    .kitchen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 56px; margin: 0; padding: 0; list-style: none; }
+    .kitchen li { padding: 14px 0; border-top: 1px solid #E3E8E4; }
+    .kitchen strong { display: block; font-size: 19px; }
+    .kitchen span { color: var(--ink-soft); }
+
+    .yours {
+      margin-top: 72px;
+      background: var(--sage);
+      color: #fff;
+      border-radius: 24px;
+      padding: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .yours h2 { color: #fff; }
+    .yours p { margin: 0 0 12px; color: #E6EEE8; }
+    .yours a { color: #fff; }
+
+    /* Familienkochbuch */
+    .family-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+    .family-steps { margin: 0 0 20px; padding: 0; list-style: none; counter-reset: step; }
+    .family-steps li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; gap: 4px 12px; padding: 14px 0; border-top: 1px solid #E3E8E4; }
+    .family-steps li::before {
+      content: counter(step); grid-row: span 2;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--sage-wash); color: var(--sage-deep);
+      font-weight: 700; display: grid; place-items: center;
+    }
+    .family-steps strong { font-size: 19px; }
+    .family-steps span { color: var(--ink-soft); }
+    .family-note { color: var(--ink-soft); font-size: 15px; margin: 0; }
+    .book {
+      background: var(--paper);
+      border-radius: 18px;
+      padding: 22px 24px 10px;
+      box-shadow: 0 22px 50px -20px rgba(31, 36, 33, .45), 0 0 0 1px rgba(31, 36, 33, .06);
+    }
+    .book h3 { margin: 0; font-size: 22px; }
+    .book .who { margin: 4px 0 14px; color: var(--ink-soft); font-size: 15px; }
+    .book ul { list-style: none; margin: 0; padding: 0; }
+    .book li { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid #EEF0ED; }
+    .book li span:first-child { font-weight: 700; }
+    .book .by { font-family: "Caveat", cursive; font-size: 22px; line-height: 1; color: #B4534A; white-space: nowrap; }
+
+    footer { margin-top: 72px; padding: 32px 0 48px; border-top: 1px solid #E3E8E4; font-size: 15px; color: var(--ink-soft); }
+    footer nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 12px; }
+    footer p { margin: 4px 0; }
+
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 32px; padding-bottom: 56px; }
+      .cards { min-height: 540px; max-width: 460px; width: 100%; margin: 0 auto; }
+      .ways { grid-template-columns: 1fr; gap: 28px; }
+      .kitchen { grid-template-columns: 1fr; }
+      .family-grid { grid-template-columns: 1fr; gap: 32px; }
+      .yours { grid-template-columns: 1fr; padding: 32px 24px; gap: 8px; }
+    }
+    @media (max-width: 420px) {
+      .handwritten { width: 92%; font-size: 24px; }
+      .tidy { width: 88%; }
+    }
+  </style>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="48baeefa-9318-4657-85e0-0969d0fef221"></script>
+</head>
+<body>
+
+<div class="hero">
+  <div class="wrap top" role="banner">
+    <img src="logo.png" alt="">
+    <strong>Mein Kochbuch</strong>
+    <nav class="lang" aria-label="Sprache"><a href="./" aria-current="page" lang="de">DE</a> | <a href="en/" lang="en">EN</a></nav>
+  </div>
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Omas Zettel, der Link vom Foodblog und das Foto aus der Zeitschrift – endlich in einem Kochbuch.</h1>
+      <p class="lead">Speichere Rezepte per Link, Foto oder Screenshot. Die App liest auch Handschrift und macht daraus ein sauberes Rezept mit Zutaten und Schritten.</p>
+      <a class="play" href="https://play.google.com/store/apps/details?id=de.khaehnlein.cookbook&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dlandingpage" data-umami-event="Google Play">Bei Google Play laden</a>
+      <span class="note">Kostenlos für Android-Handys und -Tablets</span>
+    </div>
+
+    <div class="cards" aria-label="Beispiel: ein handgeschriebenes Rezept wird zu einem Rezept in der App">
+      <div class="handwritten" aria-hidden="true">
+        <p class="t">Omas Apfelkuchen</p>
+        <p>250 g Mehl</p>
+        <p>125 g Butter</p>
+        <p>100 g Zucker, 1 Ei</p>
+        <p>4 Äpfel, Zimt</p>
+        <p>Teig 1 Std. kalt stellen …</p>
+      </div>
+      <div class="tidy">
+        <span class="ai">Mit KI gelesen</span>
+        <h3>Omas Apfelkuchen</h3>
+        <p class="from">♥ Rezept von Oma</p>
+        <div class="meta"><span>Vorbereitung 20 Min.</span><span>Backen 45 Min.</span></div>
+        <ul>
+          <li class="done"><span><b>250 g</b>Mehl</span></li>
+          <li class="done"><span><b>125 g</b>Butter</span></li>
+          <li><span><b>100 g</b>Zucker</span></li>
+          <li><span><b>1</b>Ei</span></li>
+          <li><span><b>4</b>Äpfel</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section aria-labelledby="ways">
+    <h2 id="ways">So kommen deine Rezepte in die App</h2>
+    <p class="intro">Egal, wo ein Rezept gerade steht – du brauchst es nur einmal zu speichern.</p>
+    <div class="ways">
+      <div>
+        <div class="glyph" aria-hidden="true">🔗</div>
+        <h3>Per Link</h3>
+        <p>Link von der Rezeptseite teilen oder einfügen. Zutaten, Schritte, Zeiten und Foto werden übernommen – ohne Werbung und Lebensgeschichte drumherum.</p>
+      </div>
+      <div>
+        <div class="glyph" aria-hidden="true">📷</div>
+        <h3>Per Foto oder Screenshot</h3>
+        <p>Kochbuchseite fotografieren oder Screenshot wählen, auch mehrere Seiten. Die KI liest Gedrucktes und Handschrift und ordnet alles für dich.</p>
+      </div>
+      <div>
+        <div class="glyph" aria-hidden="true">✍️</div>
+        <h3>Selbst eingeben</h3>
+        <p>Für Rezepte, die nur im Kopf stehen. Mit Feld für „Rezept von“, damit klar bleibt, von wem es stammt.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="family">
+    <h2 id="family">Das Familienkochbuch</h2>
+    <p class="intro">Die besten Rezepte stehen selten in einem einzigen Kochbuch. Sie sind bei Oma, bei den Eltern, beim Bruder. Im Familienkochbuch kommen sie zusammen – und bleiben.</p>
+    <div class="family-grid">
+      <div>
+        <ol class="family-steps">
+          <li><strong>Anlegen</strong><span>Ein gemeinsames Kochbuch für eure Familie, zum Beispiel „Familie Berger“.</span></li>
+          <li><strong>Einladen</strong><span>Einen Link per WhatsApp oder E-Mail schicken. Beitreten geht mit einem kostenlosen Konto.</span></li>
+          <li><strong>Gemeinsam sammeln</strong><span>Alle legen Rezepte hinein, ergänzen Fotos und Mengen. Bei jedem Rezept steht, wer es beigesteuert hat.</span></li>
+        </ol>
+        <p class="family-note">Eigene Rezepte, Favoriten und Notizen bleiben privat. Mitglieder sehen deinen Namen, aber nicht deine E-Mail-Adresse. Während der Beta kostenlos. Danach gehört das Anlegen neuer Familienkochbücher zu Pro – Mitmachen bleibt kostenlos, und was ihr jetzt anlegt, bleibt erhalten.</p>
+      </div>
+      <div class="book" aria-label="Beispiel: ein Familienkochbuch mit Rezepten von verschiedenen Familienmitgliedern">
+        <h3>👪 Familie Berger</h3>
+        <p class="who">5 Mitglieder · 38 Rezepte</p>
+        <ul>
+          <li><span>Omas Apfelkuchen</span><span class="by">von Oma</span></li>
+          <li><span>Rinderrouladen</span><span class="by">von Papa</span></li>
+          <li><span>Kartoffelsalat wie früher</span><span class="by">von Tante Gabi</span></li>
+          <li><span>Pfannkuchen-Türmchen</span><span class="by">von Lena</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="cooking">
+    <h2 id="cooking">Gemacht für die Küche</h2>
+    <p class="intro">Die Rezeptansicht ist für den Moment gebaut, in dem du mit Mehl an den Händen vor dem Herd stehst.</p>
+    <ul class="kitchen">
+      <li><strong>Portionen umrechnen</strong><span>Alle Mengen passen sich an, wenn du für mehr oder weniger Leute kochst.</span></li>
+      <li><strong>Zutaten abhaken</strong><span>Was schon in der Schüssel ist, wird durchgestrichen.</span></li>
+      <li><strong>Schritte vorlesen lassen</strong><span>Immer ein Schritt, der nächste erst, wenn du „Weiter“ tippst.</span></li>
+      <li><strong>Bildschirm bleibt an</strong><span>Kein Entsperren mit klebrigen Fingern.</span></li>
+      <li><strong>Favoriten und eigene Notizen</strong><span>„Beim nächsten Mal weniger Zucker“ steht beim Rezept, nicht auf einem Zettel.</span></li>
+      <li><strong>Teilen, drucken, als PDF</strong><span>Ein Link genügt – wer die App hat, speichert das Rezept mit einem Tipp.</span></li>
+      <li><strong>Ordnung nach deinem Geschmack</strong><span>Tags, Sammlungen und eine Suche, die auch Zutaten findet.</span></li>
+      <li><strong>Auch auf dem Tablet</strong><span>Zutaten und Schritte nebeneinander, wenn das Tablet in der Küche steht.</span></li>
+    </ul>
+  </section>
+
+  <div class="yours">
+    <div>
+      <h2>Deine Rezepte gehören dir</h2>
+    </div>
+    <div>
+      <p>Alles liegt auf deinem Handy und funktioniert auch offline. Ein Konto ist freiwillig – es sichert deine Rezepte und schaltet den KI-Foto-Import und das Familienkochbuch frei.</p>
+      <p>Keine Werbung, kein Verkauf von Daten. Was mit deinen Daten passiert, steht in der <a href="privacy.html">Datenschutzerklärung</a>.</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav aria-label="Für wen">
+      <a href="omas-rezepte">Omas Rezepte bewahren</a>
+      <a href="zusammen-kochen">Zusammen kochen</a>
+      <a href="rezepte-aus-links">Rezepte aus Links speichern</a>
+    </nav>
+    <nav aria-label="Rechtliches">
+      <a href="privacy.html">Datenschutz / Privacy</a>
+      <a href="delete-account.html">Konto löschen / Delete account</a>
+      <a href="mailto:personal.cookbook.kh@gmail.com">Kontakt</a>
+    </nav>
+    <p>„Mein Kochbuch“ ist ein privates Projekt von Katja Hähnlein und während der Beta kostenlos.</p>
+    <p lang="en">My Cookbook keeps all your recipes in one app – saved from links, photos or screenshots, handwriting included – and lets your family collect recipes together in a shared family cookbook. Free for Android during the beta.</p>
+  </div>
+</footer>
+
+</body>
+</html>
