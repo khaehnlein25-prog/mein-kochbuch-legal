@@ -36,6 +36,8 @@
     <h2>Zutaten</h2>
     <ul id="ingredients" class="ing"></ul>
     <h2>Zubereitung</h2>
+    <p id="hint" style="display:none"></p>
+    <a id="original" class="btn secondary" style="display:none" target="_blank" rel="noopener">Zubereitung beim Original ansehen</a>
     <ol id="steps" class="steps"></ol>
     <p id="source" class="muted"></p>
   </div>
@@ -63,7 +65,7 @@
     body: JSON.stringify({ action: "get", id: id })
   }).then(function (r) { return r.json(); }).then(function (data) {
     var r = data.recipe;
-    if (!r) { text("status", "Dieses Rezept wurde nicht gefunden. Vielleicht ist der Link unvollständig."); return; }
+    if (!r) { text("status", "Dieses Rezept wurde nicht gefunden. Vielleicht ist der Link unvollständig oder älter als 12 Monate."); return; }
     document.title = r.title + " – Mein Kochbuch";
     text("title", r.title);
     var meta = [];
@@ -82,8 +84,20 @@
       li.appendChild(a); li.appendChild(n); ul.appendChild(li);
     });
     var ol = document.getElementById("steps");
-    (r.steps || []).forEach(function (s) { var li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
-    if (r.sourceUrl) text("source", "Quelle: " + r.sourceUrl);
+    // Someone else's recipe comes without preparation and photo (see share-recipe).
+    var hint = { source: "Dieses Rezept stammt von einer anderen Seite. Die Zubereitung findest du dort.",
+      print: "Dieses Rezept stammt nicht von der Person, die es geteilt hat. Die Zubereitung steht im Originalrezept." }[r.withheld];
+    if (hint) { text("hint", hint); document.getElementById("hint").style.display = "block"; }
+    (hint ? [] : r.steps || []).forEach(function (s) { var li = document.createElement("li"); li.textContent = s; ol.appendChild(li); });
+    if (r.sourceUrl) {
+      var isWeb = /^https?:\/\//i.test(r.sourceUrl);
+      text("source", "Quelle: ");
+      var s = document.createElement(isWeb ? "a" : "span");
+      s.textContent = r.sourceUrl;
+      if (isWeb) { s.href = r.sourceUrl; s.target = "_blank"; s.rel = "noopener"; }
+      document.getElementById("source").appendChild(s);
+      if (isWeb && hint) { var o = document.getElementById("original"); o.href = r.sourceUrl; o.style.display = "block"; }
+    }
     document.getElementById("status").style.display = "none";
     document.getElementById("content").style.display = "block";
   }).catch(function () { text("status", "Das Rezept konnte gerade nicht geladen werden. Bitte später noch einmal versuchen."); });
