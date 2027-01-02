@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sicherheitsprüfung – Mein Kochbuch</title>
+  <!-- Shown inside the app before e-mail sign-in, registration and password reset (from build 25).
+       The app opens captcha.html#k=<public site key>&l=de&t=dark and gets the result through
+       window.KochbuchCaptcha (Android) or the message handler "captcha" (iOS, later).
+       Do not rename this file or the functions below: installed apps rely on them. No statistics here. -->
+  <style>
+    html, body { margin: 0; background: transparent; }
+    body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #box { min-height: 65px; display: flex; justify-content: center; padding-top: 4px; }
+    #box > div { width: 100%; }
+    p { margin: 0; padding: 8px; color: #5b625e; }
+  </style>
+</head>
+<body>
+<div id="box"></div>
+<noscript><p>Bitte JavaScript einschalten. / Please turn on JavaScript.</p></noscript>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.hash.slice(1));
+    var key = params.get("k") || "";
+    var language = /^[a-z]{2}$/.test(params.get("l") || "") ? params.get("l") : "auto";
+    var theme = params.get("t") === "dark" ? "dark" : "light";
+    var errors = 0;
+    var done = false;
+
+    function send(name, value) {
+      if (done) return;
+      done = true;
+      var ios = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.captcha;
+      if (window.KochbuchCaptcha) window.KochbuchCaptcha[name](value);
+      else if (ios) ios.postMessage({ name: name, value: value });
+      else {
+        // Opened in a browser instead of the app: nothing to hand the result to.
+        var p = document.createElement("p");
+        p.textContent = "Diese Seite gehört zur App „Mein Kochbuch“. / This page belongs to the app “My Cookbook”.";
+        document.body.appendChild(p);
+      }
+    }
+
+    window.captchaReady = function () {
+      try {
+        turnstile.render("#box", {
+          sitekey: key,
+          language: language,
+          theme: theme,
+          size: window.innerWidth < 300 ? "compact" : "flexible",
+          callback: function (token) { send("onToken", token); },
+          "unsupported-callback": function () { send("onError", "unsupported"); },
+          "error-callback": function (code) {
+            code = String(code || "unknown");
+            errors += 1;
+            // 1101…, 1102… and 4…: wrong key or web address, trying again is no use. Everything else: Turnstile
+            // tries again by itself; after the third time the app says so.
+            if (/^(1101|1102|4)/.test(code) || errors >= 3) send("onError", code);
+            return true;
+          }
+        });
+      } catch (e) {
+        send("onError", "render");
+      }
+    };
+
+    if (!/^[0-9A-Za-z_-]+$/.test(key)) { send("onError", "key"); return; }
+    var script = document.createElement("script");
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=captchaReady";
+    script.async = true;
+    script.onerror = function () { send("onError", "network"); };
+    document.head.appendChild(script);
+  })();
+</script>
+</body>
+</html>
