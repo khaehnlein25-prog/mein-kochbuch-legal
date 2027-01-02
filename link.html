@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <title>Mein Kochbuch</title>
+  <!-- Target of the buttons in the account e-mails: link.html#t=<token hash>&a=recovery|signup
+       Why: links in a mail from mein-kochbuch.app should lead to mein-kochbuch.app (spam filters), and
+       the button keeps mail scanners from using up the link, which works only once.
+       The part behind # is not sent to any server. No statistics here. -->
+  <link rel="stylesheet" href="style.css">
+  <style>
+    main { text-align: center; padding-top: 64px; }
+    .btn { display: inline-block; margin-top: 24px; padding: 14px 28px; border-radius: 10px; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; }
+    .btn[hidden] { display: none; }
+    .mark { margin: 0 auto; width: 64px; height: 64px; border-radius: 18px; font-size: 34px; }
+  </style>
+</head>
+<body>
+<main>
+  <div class="mark">📖</div>
+  <h1 id="title">Dieser Link ist unvollständig</h1>
+  <p id="text">Öffne den Link noch einmal aus der E-Mail oder fordere in der App einen neuen an.</p>
+  <a id="go" class="btn" hidden href="index.html">Weiter</a>
+  <p id="en" class="muted" style="margin-top:32px">This link is incomplete. Open it again from the e-mail or request a new one in the app.</p>
+</main>
+<script>
+  (function () {
+    var texts = {
+      recovery: ["Neues Passwort festlegen", "Tippe auf den Knopf. Die App öffnet sich und du kannst ein neues Passwort wählen. Am besten auf dem Handy, auf dem die App installiert ist.", "Neues Passwort festlegen", "Set a new password: tap the button, the app opens and you can choose a new password."],
+      signup: ["E-Mail-Adresse bestätigen", "Tippe auf den Knopf, um dein Konto zu bestätigen. Am besten auf dem Handy, auf dem die App installiert ist.", "E-Mail-Adresse bestätigen", "Confirm your e-mail address: tap the button to confirm your account."]
+    };
+    var params = new URLSearchParams(location.hash.slice(1));
+    var token = params.get("t") || "", action = params.get("a") || "";
+    if (!Object.prototype.hasOwnProperty.call(texts, action) || !/^[0-9A-Za-z_-]{10,200}$/.test(token)) return;
+    var text = texts[action];
+    document.getElementById("title").textContent = text[0];
+    document.getElementById("text").textContent = text[1];
+    document.getElementById("en").textContent = text[3];
+    var go = document.getElementById("go");
+    go.textContent = text[2];
+    go.href = "https://cqajgxttzovsfsszszvz.supabase.co/auth/v1/verify?token=" + encodeURIComponent(token) +
+      "&type=" + action + "&redirect_to=" + encodeURIComponent("https://mein-kochbuch.app/open.html");
+    go.hidden = false;
+  })();
+</script>
+</body>
+</html>
